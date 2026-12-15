@@ -4,12 +4,24 @@
 
 // Dữ liệu và cấu hình nạp từ config.js, data/words.js, data/filter.js
 var D = window.NOITU;
-var FIREBASE_CONFIG = D.FIREBASE_CONFIG, CODE_CHARS = D.CODE_CHARS, RAW = D.RAW;
+var FIREBASE_CONFIG = D.FIREBASE_CONFIG, CODE_CHARS = D.CODE_CHARS, RAW = D.RAW, RAW_EXT = D.RAW_EXT || '';
 var BAD_SYL = D.BAD_SYL, BAD_PHRASES = D.BAD_PHRASES, BAD_ASCII = D.BAD_ASCII;
 
 
 
-var norm = function (s) { return s.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim(); };
+// Chuẩn hóa chính tả để "lý lẽ" = "lí lẽ", "kỹ thuật" = "kĩ thuật", "hòa" = "hoà", "thủy" = "thuỷ" đều được nhận như nhau.
+// Mọi từ (từ điển, người chơi gõ, từ của đối thủ) đều đi qua norm() nên so khớp luôn nhất quán.
+var VARIANT = { 'lí': 'lý', 'kí': 'ký', 'kì': 'kỳ', 'kỉ': 'kỷ', 'kĩ': 'kỹ', 'kị': 'kỵ', 'mĩ': 'mỹ', 'quí': 'quý', 'quì': 'quỳ', 'quỉ': 'quỷ',
+  'hi': 'hy', 'hỉ': 'hỷ', 'tỉ': 'tỷ', 'tí': 'tý', 'sỹ': 'sĩ', 'li': 'ly' };
+var TONE_OLD = { 'oà': 'òa', 'oá': 'óa', 'oả': 'ỏa', 'oã': 'õa', 'oạ': 'ọa', 'oè': 'òe', 'oé': 'óe', 'oẻ': 'ỏe', 'oẽ': 'õe', 'oẹ': 'ọe',
+  'uỳ': 'ùy', 'uý': 'úy', 'uỷ': 'ủy', 'uỹ': 'ũy', 'uỵ': 'ụy' };
+function canonSyl(s) {
+  if (VARIANT[s]) return VARIANT[s];
+  return s.replace(/(^|[^q])(o[àáảãạèéẻẽẹ]|u[ỳýỷỹỵ])$/, function (m, a, b) { return a + TONE_OLD[b]; });
+}
+var norm = function (s) { return s.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim().split(' ').map(canonSyl).join(' '); };
+BAD_SYL = new Set(Array.from(BAD_SYL).map(norm));
+BAD_PHRASES = BAD_PHRASES.map(norm);
 var first = function (w) { return w.split(' ')[0]; };
 var last = function (w) { return w.split(' ')[1]; };
 
@@ -22,21 +34,30 @@ function inappropriate(text) {
   return leet.some(function (s) { return /^[a-z0-9]+$/.test(s) && BAD_ASCII.has(s); });
 }
 
-var byFirst = new Map(), dict = new Set();
-RAW.split('\n').forEach(function (line) {
-  var p = line.split('|');
-  if (p.length < 2) return;
-  var f = norm(p[0]);
-  p[1].trim().split(' ').forEach(function (s) {
-    var w = f + ' ' + norm(s);
-    if (dict.has(w) || inappropriate(w)) return;
-    dict.add(w);
-    if (!byFirst.has(f)) byFirst.set(f, []);
-    byFirst.get(f).push(w);
+var byFirst = new Map(), dict = new Set(), core = new Set();
+// RAW = bộ từ thông dụng (dùng cho máy chọn từ, từ mở đầu, gợi ý). RAW_EXT = thư viện lớn, chỉ để KIỂM TRA từ người chơi gõ
+// và làm đường lui cho máy khi bộ thông dụng hết từ.
+function loadRaw(raw, isCore) {
+  raw.split('\n').forEach(function (line) {
+    var p = line.split('|');
+    if (p.length < 2) return;
+    var f = norm(p[0]);
+    p[1].trim().split(' ').forEach(function (s) {
+      if (!s) return;
+      var w = f + ' ' + norm(s);
+      if (isCore && !dict.has(w) && !inappropriate(w)) core.add(w);
+      if (dict.has(w) || inappropriate(w)) return;
+      dict.add(w);
+      if (!byFirst.has(f)) byFirst.set(f, []);
+      byFirst.get(f).push(w);
+    });
   });
-});
+}
+loadRaw(RAW, true);
+loadRaw(RAW_EXT, false);
 
 function unusedFrom(syl, used) { return (byFirst.get(syl) || []).filter(function (w) { return !used.has(w); }); }
+function preferCore(list) { var c = list.filter(function (w) { return core.has(w); }); return c.length ? c : list; }
 function followCount(w, used) { return unusedFrom(last(w), used).filter(function (x) { return x !== w; }).length; }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
@@ -91,7 +112,7 @@ function startBot() {
   S = { level: level, cfg: LEVELS[level], think: +document.querySelector('input[name="think"]:checked').value, free: $('botFree').checked, used: new Set(), score: 0, streak: 0, hints: 3, mine: 0, strikes: 0, count: 0, turn: 'bot', deadline: 0, timer: null, over: false, mode: 'bot' };
   show('play'); $('vs').hidden = true; $('hint').hidden = false; $('giveup').textContent = 'Đầu hàng';
   $('chain').textContent = ''; $('score').textContent = 0; setMsg('');
-  var starters = Array.from(dict).filter(function (w) { return (byFirst.get(last(w)) || []).length >= 2; });
+  var starters = Array.from(core).filter(function (w) { return (byFirst.get(last(w)) || []).length >= 2; });
   var w = pick(starters);
   S.used.add(w); S.count = 1; chip(w, 'bot'); S.cur = w;
   S.gameMs = +document.querySelector('input[name="game"]:checked').value * 1000; S.gameEnd = Date.now() + S.gameMs;
@@ -137,6 +158,7 @@ function botMove() {
   if (!cands.length) return botEnd('win');
   var safe = cands.filter(function (w) { return followCount(w, S.used) > 0; });
   if (!S.free && safe.length) cands = safe;
+  cands = preferCore(cands);   // máy ưu tiên từ thông dụng, chỉ dùng từ hiếm khi hết từ thông dụng
   var choice;
   if (Math.random() < S.cfg.smart) {
     var sc = cands.map(function (w) { return { w: w, n: followCount(w, S.used) }; });
@@ -151,7 +173,7 @@ function botHint() {
   var c = unusedFrom(last(S.cur), S.used);
   if (!c.length) return;
   S.hints--; S.score = Math.max(0, S.score - 5);
-  $('ans').value = pick(c); setMsg(''); botRender();
+  $('ans').value = pick(preferCore(c)); setMsg(''); botRender();
 }
 function botEnd(reason) {
   if (!S || S.over) return;
@@ -262,7 +284,7 @@ async function createRoom(inviteUid) {
     for (var attempt = 0; attempt < 3; attempt++) {
       var code = genCode(), ch = await fbChannel(code);
       if (ch.peers().length) { ch.leave(); continue; }
-      var starters = Array.from(dict).filter(function (w) { return (byFirst.get(last(w)) || []).length >= 3; });
+      var starters = Array.from(core).filter(function (w) { return (byFirst.get(last(w)) || []).length >= 3; });
       var st = pick(starters);
       ON = { ch: ch, code: code, role: 'host', name: name, words: [], started: false, over: false, strikes: 0, unsub: [], used: new Set([st]), chain: [st], tl: tl, free: free, gt: gt };
       await ch.presence({ rg: code, role: 'host', nm: name, tl: tl, fr: free ? 1 : 0, gt: gt, st: st, w: '', ts: SV() });
@@ -519,7 +541,18 @@ $('joinCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') 
 $('cancelRoom').addEventListener('click', function () { leaveOnline(); show('roomSetup'); });
 $('copyCode').addEventListener('click', function () { if (ON) copyText(ON.code, 'Đã sao chép mã ' + ON.code + '.'); });
 $('copyLink').addEventListener('click', function () { if (ON) copyText(location.href.split('#')[0] + '#' + ON.code, 'Đã sao chép liên kết vào phòng.'); });
-$('form').addEventListener('submit', function (e) { e.preventDefault(); if (ON && !S) onlineSubmit(); else if (S && !ON) botSubmit(); });
+// Bộ gõ tiếng Việt (ibus/fcitx trên Linux...): phím Enter dùng để chốt chữ đang gõ dở thì KHÔNG được gửi từ đi.
+var composing = false, composeEndAt = 0;
+$('ans').addEventListener('compositionstart', function () { composing = true; });
+$('ans').addEventListener('compositionend', function () { composing = false; composeEndAt = Date.now(); });
+$('ans').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && (e.isComposing || composing || e.keyCode === 229)) e.preventDefault();
+});
+$('form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (composing || Date.now() - composeEndAt < 30) return;
+  if (ON && !S) onlineSubmit(); else if (S && !ON) botSubmit();
+});
 $('hint').addEventListener('click', botHint);
 $('giveup').addEventListener('click', function () { if (ON && !S) onlineEnd('lose', 'quit'); else botEnd('quit'); });
 $('toMenu').addEventListener('click', function () {
