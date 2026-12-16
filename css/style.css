@@ -137,3 +137,6 @@ button.sm { padding: 7px 14px; font-size: 0.9rem; }
 .lrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .secs { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .logo { vertical-align: -0.12em; margin-right: 8px; color: var(--accent); }
+
+/* Nghĩa ngắn của từ hiện tại */
+.mean { margin: 0.35rem 0 0; min-height: 1.4em; font-size: 0.95rem; line-height: 1.4; color: var(--muted); }

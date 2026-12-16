@@ -5,6 +5,7 @@
 // Dữ liệu và cấu hình nạp từ config.js, data/words.js, data/filter.js
 var D = window.NOITU;
 var FIREBASE_CONFIG = D.FIREBASE_CONFIG, CODE_CHARS = D.CODE_CHARS, RAW = D.RAW, RAW_FULL = D.RAW_FULL || '';
+var MEANINGS = D.MEANINGS || '';
 var BAD_SYL = D.BAD_SYL, BAD_PHRASES = D.BAD_PHRASES, BAD_ASCII = D.BAD_ASCII;
 
 
@@ -50,12 +51,35 @@ RAW_FULL.split('\n').forEach(function (line) {
     fullBy.get(f).push(w);
   });
 });
-function isWord(w) { return dict.has(w) || full.has(w); }
-// Từ chưa dùng bắt đầu bằng syl: ưu tiên danh sách chọn lọc, hết thì lấy từ điển đầy đủ.
+// Kho từ có giải nghĩa (data/meanings.js): mỗi dòng "từ<TAB>nghĩa". Máy ưu tiên chọn từ trong kho này,
+// nên mọi từ máy ra đều là từ thật và có nghĩa kèm theo.
+var mean = new Map(), meanBy = new Map(), common = new Set();
+MEANINGS.split('\n').forEach(function (line) {
+  var c = line.split('\t');
+  if (c.length < 2) return;
+  var w = norm(c[0]), m = c[1].trim();
+  if (!m || mean.has(w) || inappropriate(w)) return;
+  mean.set(w, m);
+  if (c[2] === '1') common.add(w);
+  var f = first(w);
+  if (!meanBy.has(f)) meanBy.set(f, []);
+  meanBy.get(f).push(w);
+});
+function isWord(w) { return mean.has(w) || dict.has(w) || full.has(w); }
+// Từ chưa dùng bắt đầu bằng syl. Thứ tự ưu tiên: kho có giải nghĩa -> danh sách chọn lọc -> từ điển đầy đủ.
 function unusedFrom(syl, used) {
-  var pool = (byFirst.get(syl) || []).filter(function (w) { return !used.has(w); });
-  if (pool.length) return pool;
-  return (fullBy.get(syl) || []).filter(function (w) { return !used.has(w); });
+  var srcs = [meanBy, byFirst, fullBy];
+  for (var i = 0; i < srcs.length; i++) {
+    var pool = (srcs[i].get(syl) || []).filter(function (w) { return !used.has(w); });
+    if (pool.length) return pool;
+  }
+  return [];
+}
+// Từ mở đầu ván: lấy ngẫu nhiên trong kho có giải nghĩa, chọn từ còn nối được tiếp.
+function pickStarter() {
+  var none = new Set(), keys = Array.from(common), w, i;
+  for (i = 0; i < 400; i++) { w = pick(keys); if (followCount(w, none) >= 3) return w; }
+  return pick(Array.from(dict));
 }
 function followCount(w, used) { return unusedFrom(last(w), used).filter(function (x) { return x !== w; }).length; }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -82,9 +106,10 @@ function renderWord(w, whose, need) {
   var mk = document.createElement('mark'); mk.textContent = p[1]; cur.appendChild(mk);
   $('whose').textContent = whose;
   $('need').textContent = need !== undefined ? need : p[1];
+  var mm = mean.get(w); $('mean').textContent = mm ? 'Nghĩa: ' + mm : '';
 }
 function fmt(ms) { var t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
-function chip(w, cls) { var li = document.createElement('li'); li.textContent = w; li.className = cls; $('chain').prepend(li); }
+function chip(w, cls) { var li = document.createElement('li'); li.textContent = w; li.className = cls; if (mean.has(w)) li.title = mean.get(w); $('chain').prepend(li); }
 function setBar(frac, secs) { $('bar').style.width = Math.max(0, Math.min(1, frac)) * 100 + '%'; $('timer').classList.toggle('low', frac < 0.3); musicIntense(frac < 0.3 && frac > 0); if (secs !== undefined) $('secs').textContent = secs + 's'; }
 function showOver(title, text, a, al, b, bl, c, cl) {
   musicIntense(false);
@@ -110,8 +135,7 @@ function startBot() {
   S = { level: level, cfg: LEVELS[level], think: +document.querySelector('input[name="think"]:checked').value, free: false, used: new Set(), score: 0, streak: 0, hints: 3, mine: 0, strikes: 0, count: 0, turn: 'bot', deadline: 0, timer: null, over: false, mode: 'bot' };
   show('play'); $('vs').hidden = true; $('hint').hidden = false; $('giveup').textContent = 'Đầu hàng';
   $('chain').textContent = ''; $('score').textContent = 0; setMsg('');
-  var starters = Array.from(dict).filter(function (w) { return (byFirst.get(last(w)) || []).length >= 2; });
-  var w = pick(starters);
+  var w = pickStarter();
   S.used.add(w); S.count = 1; chip(w, 'bot'); S.cur = w;
   S.gameMs = +document.querySelector('input[name="game"]:checked').value * 1000; S.gameEnd = Date.now() + S.gameMs;
   $('gclock').hidden = !S.gameMs; $('gclock').textContent = S.gameMs ? 'Còn ' + fmt(S.gameMs) : '';
@@ -156,6 +180,9 @@ function botMove() {
   if (!cands.length) return botEnd('win');
   var safe = cands.filter(function (w) { return followCount(w, S.used) > 0; });
   if (!S.free && safe.length) cands = safe;
+  // 3/4 số lượt ưu tiên từ thông dụng, còn lại lấy trong toàn kho -> máy ra từ đa dạng nhưng không quá lạ
+  var cc = cands.filter(function (w) { return common.has(w); });
+  if (cc.length && Math.random() < 0.75) cands = cc;
   var choice;
   if (Math.random() < S.cfg.smart) {
     var sc = cands.map(function (w) { return { w: w, n: followCount(w, S.used) }; });
@@ -281,8 +308,7 @@ async function createRoom(inviteUid) {
     for (var attempt = 0; attempt < 3; attempt++) {
       var code = genCode(), ch = await fbChannel(code);
       if (ch.peers().length) { ch.leave(); continue; }
-      var starters = Array.from(dict).filter(function (w) { return (byFirst.get(last(w)) || []).length >= 3; });
-      var st = pick(starters);
+      var st = pickStarter();
       ON = { ch: ch, code: code, role: 'host', name: name, words: [], started: false, over: false, strikes: 0, unsub: [], used: new Set([st]), chain: [st], tl: tl, free: free, gt: gt };
       await ch.presence({ rg: code, role: 'host', nm: name, tl: tl, fr: free ? 1 : 0, gt: gt, st: st, w: '', ts: SV() });
       ON.unsub.push(ch.onPeers(onlineSync));
