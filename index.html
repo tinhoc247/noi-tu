@@ -2,45 +2,99 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0f6b5c">
 <title>Nối từ</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f6b5c'/%3E%3Crect x='7' y='23' width='32' height='18' rx='9' fill='none' stroke='%23ffffff' stroke-width='5'/%3E%3Crect x='25' y='23' width='32' height='18' rx='9' fill='none' stroke='%23f2c230' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lexend:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main class="wrap">
-  <header class="top">
-    <h1><svg class="logo" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="8" width="13" height="8" rx="4"/><rect x="9.5" y="8" width="13" height="8" rx="4" stroke="var(--chalk)"/></svg>Nối từ</h1>
-    <div class="topr"><div class="stats" id="stats">Điểm <b id="score">0</b> · Kỷ lục <b id="best">0</b></div><button type="button" class="ghost iconbtn" id="musicBtn" aria-label="Bật hoặc tắt nhạc nền" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="mslash" d="M3 3l18 18"/></svg></button></div>
+<main class="wrap" id="app">
+
+  <header class="top" id="top">
+    <a class="brand" href="./" aria-label="Nối từ, về trang chủ">
+      <svg class="logo" viewBox="0 0 40 24" width="44" height="26" fill="none" stroke-width="4.5" aria-hidden="true"><rect x="2.5" y="4" width="22" height="15" rx="7.5" stroke="var(--primary)"/><rect x="15.5" y="4" width="22" height="15" rx="7.5" stroke="var(--sun)"/></svg>
+      <span>Nối từ</span>
+    </a>
+    <div class="topr">
+      <button type="button" class="chip-btn" id="rankChip" aria-label="Cấp bậc của bạn"><span id="rankIcon">🌱</span><b id="rankName"></b></button>
+      <button type="button" class="icon-btn" id="muteBtn" aria-label="Bật hoặc tắt âm thanh" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="mslash" d="M16 9l6 6M22 9l-6 6"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="setBtn" aria-label="Cài đặt">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
   </header>
 
-  <section id="menu" class="panel">
-    <div class="head2"><h2>Chọn cách chơi</h2><span class="tipwrap" id="rulesWrap"><button type="button" class="ruleBtn" id="rulesBtn" aria-label="Luật chơi" aria-expanded="false" aria-controls="rulesTip"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2 1-1.2 1.9"/><path d="M12 17h.01"/></svg></button><span class="tip r wide" id="rulesTip" role="tooltip"><ul class="rules">
-      <li><svg class="ri" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span><b>Nối tiếp.</b> Tiếng đầu của từ mới trùng tiếng cuối của từ trước, đúng cả dấu thanh. Ví dụ “giông bão” nối với “bão tố”.</span></li>
-      <li><svg class="ri" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2"/></svg><span><b>Từ hợp lệ.</b> Từ tiếng Việt gồm hai tiếng, có nghĩa, viết đúng chính tả.</span></li>
-      <li><svg class="ri" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span><b>Không lặp lại.</b> Mỗi từ chỉ được dùng một lần trong ván.</span></li>
-      <li><svg class="ri" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Đúng giờ.</b> Hết thời gian của lượt hoặc không nối được là thua.</span></li>
-      <li><svg class="ri" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span><b>Văn minh.</b> Không dùng từ ngữ không phù hợp. Vi phạm 3 lần là thua ván.</span></li>
-    </ul></span></span></div>
-    <div class="modes">
-      <button class="mode" id="goBot" type="button">Chơi với máy<small>Luyện nối từ một mình, có ba mức khó</small></button>
-      <button class="mode alt" id="goRoom" type="button">Chơi 2 người qua mã phòng<small>Tạo phòng, gửi mã cho bạn, hai người nối từ cùng lúc</small></button>
+  <!-- ============ TRANG CHỦ ============ -->
+  <section id="home" class="screen">
+    <div class="home-l">
+    <div class="hero">
+      <h1>Nối chữ, <em>nối bạn</em>, <br>nối cả chuỗi dài.</h1>
+      <p class="lead">Tiếng cuối của từ này là tiếng đầu của từ kia. Càng nối nhanh, càng khéo, điểm càng cao.</p>
+      <div class="xp" aria-label="Tiến độ cấp bậc">
+        <div class="xp-top"><span id="xpName"></span><span id="xpNum"></span></div>
+        <div class="xp-bar"><i id="xpFill"></i></div>
+        <div class="xp-stats">
+          <span>🏅 Kỷ lục <b id="stBest">0</b></span>
+          <span>📖 Từ đã học <b id="stBook">0</b></span>
+          <span>🔥 Chuỗi ngày <b id="stStreak">0</b></span>
+        </div>
+      </div>
     </div>
-    </section>
 
-  <section id="botSetup" class="panel" hidden>
-    <h2>Chơi với máy</h2>
+    <div class="wotd" id="wotd" hidden>
+      <span class="wotd-k">Từ của ngày</span>
+      <b id="wotdWord"></b>
+      <p id="wotdMean"></p>
+    </div>
+
+    <nav class="quick" aria-label="Thêm">
+      <button type="button" class="ghost" id="openBook">📚 Sổ từ <span class="count" id="bookCount">0</span></button>
+      <button type="button" class="ghost" id="openBadges">🏅 Huy hiệu <span class="count" id="badgeCount">0</span></button>
+      <button type="button" class="ghost" id="openRules">❓ Luật chơi</button>
+    </nav>
+    </div>
+    <div class="modes">
+      <button class="mode m-bot" id="goBot" type="button">
+        <span class="m-art" aria-hidden="true">🦊</span>
+        <span class="m-txt"><b>Đấu với máy</b><small>Ba mức khó, có vật phẩm trợ giúp và chuỗi combo</small></span>
+        <span class="m-go" aria-hidden="true">›</span>
+      </button>
+      <button class="mode m-day" id="goDaily" type="button">
+        <span class="m-art" aria-hidden="true">📅</span>
+        <span class="m-txt"><b>Thử thách ngày</b><small id="dailySub">3 mạng, thời gian ngắn dần</small></span>
+        <span class="m-go" aria-hidden="true">›</span>
+      </button>
+      <button class="mode m-scr" id="goScr" type="button">
+        <span class="m-art" aria-hidden="true">🧩</span>
+        <span class="m-txt"><b>Ghép chữ</b><small>Sắp xếp chữ cái thành từ, 10 câu</small></span>
+        <span class="m-go" aria-hidden="true">›</span>
+      </button>
+      <button class="mode m-duo" id="goRoom" type="button">
+        <span class="m-art" aria-hidden="true">🆚</span>
+        <span class="m-txt"><b>Chơi 2 người</b><small>Tạo phòng, gửi mã cho bạn cùng chơi</small></span>
+        <span class="m-go" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ CÀI ĐẶT ĐẤU VỚI MÁY ============ -->
+  <section id="botSetup" class="screen panel" hidden>
+    <div class="head2"><h2>Đấu với máy</h2><button class="ghost sm" data-back type="button">Quay lại</button></div>
     <fieldset>
-      <legend>Mức khó</legend>
-      <div class="seg">
-        <label><input type="radio" name="level" value="easy"><span>Dễ</span></label>
-        <label><input type="radio" name="level" value="normal" checked><span>Thường</span></label>
-        <label><input type="radio" name="level" value="hard"><span>Khó</span></label>
+      <legend>Chọn đối thủ</legend>
+      <div class="opps">
+        <label><input type="radio" name="level" value="easy"><span class="opp"><i>🐣</i><b>Gà con</b><small>Hay nghĩ lâu, ít bẫy</small></span></label>
+        <label><input type="radio" name="level" value="normal" checked><span class="opp"><i>🦊</i><b>Cáo nhỏ</b><small>Thỉnh thoảng đặt bẫy</small></span></label>
+        <label><input type="radio" name="level" value="hard"><span class="opp"><i>🦉</i><b>Cú thông thái</b><small>Luôn tìm đường chặn bạn</small></span></label>
       </div>
     </fieldset>
     <fieldset>
-      <legend>Thời gian suy nghĩ mỗi lượt</legend>
+      <legend>Thời gian mỗi lượt</legend>
       <div class="seg four">
         <label><input type="radio" name="think" value="10" checked><span>10 giây</span></label>
         <label><input type="radio" name="think" value="15"><span>15 giây</span></label>
@@ -49,7 +103,7 @@
       </div>
     </fieldset>
     <fieldset>
-      <legend>Thời gian một ván</legend>
+      <legend>Độ dài một ván</legend>
       <div class="seg four">
         <label><input type="radio" name="game" value="0"><span>Không giới hạn</span></label>
         <label><input type="radio" name="game" value="180"><span>3 phút</span></label>
@@ -57,15 +111,21 @@
         <label><input type="radio" name="game" value="600"><span>10 phút</span></label>
       </div>
     </fieldset>
-    <button id="startBot" type="button">Bắt đầu chơi</button>
-    <button class="ghost" data-back type="button">Quay lại</button>
+    <button id="startBot" type="button" class="big-btn">Bắt đầu</button>
   </section>
 
-  <section id="roomSetup" class="panel compact" hidden>
-    <div class="head2">
-      <h2>Chơi 2 người</h2>
-      <button class="ghost sm" data-back type="button">Quay lại</button>
-    </div>
+  <!-- ============ THỬ THÁCH NGÀY ============ -->
+  <section id="dailySetup" class="screen panel" hidden>
+    <div class="head2"><h2>Thử thách ngày <span id="dailyDate" class="muted"></span></h2><button class="ghost sm" data-back type="button">Quay lại</button></div>
+    <p class="muted">Mọi người cùng chơi một từ mở đầu trong ngày. Bạn có <b>3 mạng</b>, mất mạng khi hết giờ. Thời gian mỗi lượt càng lúc càng ngắn. Mỗi ngày chơi một lần để giữ chuỗi ngày liên tiếp.</p>
+    <div class="starter"><span class="label">Từ mở đầu hôm nay</span><div class="tiles" id="dailyStarter"></div></div>
+    <div id="dailyDone" class="done-box" hidden></div>
+    <button id="startDaily" type="button" class="big-btn">Bắt đầu thử thách</button>
+  </section>
+
+  <!-- ============ CHƠI 2 NGƯỜI ============ -->
+  <section id="roomSetup" class="screen panel compact" hidden>
+    <div class="head2"><h2>Chơi 2 người</h2><button class="ghost sm" data-back type="button">Quay lại</button></div>
     <div class="field">
       <label for="nick">Tên hiển thị</label>
       <input type="text" id="nick" maxlength="16" placeholder="Ví dụ: Minh" autocomplete="off">
@@ -76,17 +136,15 @@
         <select id="tlSel"><option value="10" selected>10 giây</option><option value="15">15 giây</option><option value="20">20 giây</option><option value="30">30 giây</option></select>
       </div>
       <div class="field">
-        <label for="gtSel">Thời gian một ván</label>
+        <label for="gtSel">Độ dài một ván</label>
         <select id="gtSel"><option value="0">Không giới hạn</option><option value="180">3 phút</option><option value="300" selected>5 phút</option><option value="600">10 phút</option></select>
       </div>
     </div>
-    <div class="createrow">
-      <button id="createRoom" type="button">Tạo phòng</button>
-    </div>
+    <button id="createRoom" type="button" class="big-btn">Tạo phòng</button>
     <hr>
     <div class="obox">
-      <h3 title="Bấm Mời để tạo phòng với các lựa chọn ở trên rồi gửi lời mời">🟢 Đang online <span id="ocnt" class="muted"></span></h3>
-      <input type="text" id="osearch" maxlength="16" placeholder="Tìm theo tên…" autocomplete="off">
+      <h3>🟢 Đang online <span id="ocnt" class="muted"></span></h3>
+      <input type="text" id="osearch" maxlength="16" placeholder="Tìm theo tên…" autocomplete="off" aria-label="Tìm người online">
       <div id="ol"></div>
     </div>
     <hr>
@@ -100,7 +158,7 @@
     <p class="err" id="roomErr" role="alert"></p>
   </section>
 
-  <section id="waiting" class="panel" hidden>
+  <section id="waiting" class="screen panel" hidden>
     <h2>Phòng đã sẵn sàng</h2>
     <div class="code" id="roomCode" aria-live="polite"></div>
     <div class="tools" style="margin:0">
@@ -111,30 +169,78 @@
     <p class="muted" id="waitMsg">Đang chờ bạn bè vào phòng…</p>
   </section>
 
-  <section id="play" hidden>
-    <div class="board">
-      <div class="vs" id="vs" hidden><span id="vsMe"></span><span id="vsOpp"></span></div>
-      <div class="lrow"><p class="label" id="whose">Máy ra từ</p><span class="rt"><span class="gclock" id="gclock"></span><b class="secs" id="secs"></b></span></div>
-      <div class="current" id="current" aria-live="polite"></div>
-      <p class="mean" id="mean" aria-live="polite"></p>
-      <div class="timer" id="timer"><div id="bar"></div></div>
+  <!-- ============ MÀN CHƠI NỐI TỪ ============ -->
+  <section id="play" class="screen" hidden>
+    <div class="col-a">
+    <div class="hud">
+      <button class="icon-btn quit" id="quit" type="button" aria-label="Thoát ván"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="score" id="scoreBox"><b id="score">0</b><small>điểm</small></div>
+      <div class="combo" id="combo" hidden><span class="flame">🔥</span><b id="mult">×1</b><small id="streakTxt"></small></div>
+      <div class="lives" id="lives" hidden aria-label="Số mạng"></div>
+      <div class="ring" id="ring" aria-hidden="true">
+        <svg viewBox="0 0 44 44"><circle class="r-bg" cx="22" cy="22" r="19"/><circle class="r-fg" id="ringFg" cx="22" cy="22" r="19" pathLength="100"/></svg>
+        <b id="secs"></b>
+      </div>
     </div>
+    <div class="gbar" id="gbarWrap" hidden><span>Còn lại</span><div class="gtrack"><i id="gbar"></i></div><b id="gclock"></b></div>
+    <div class="vs" id="vs" hidden><span id="vsMe"></span><span id="vsOpp"></span></div>
+
+    <div class="stage" id="stage">
+      <div class="who"><span class="avatar" id="avatar" aria-hidden="true">🦊</span><span id="whose" class="label"></span><span class="bubble" id="bubble" hidden></span></div>
+      <div class="tiles big" id="current" aria-live="polite"></div>
+      <p class="mean" id="mean" aria-live="polite"></p>
+    </div>
+    </div>
+    <div class="col-b">
+    <div class="linker" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><i></i></div>
+
     <form id="form" autocomplete="off">
-      <label for="ans">Nối bằng từ bắt đầu bằng <mark id="need"></mark></label>
-      <div class="row">
-        <input id="ans" type="text" placeholder="Nhập từ hai tiếng" autocapitalize="off" spellcheck="false" enterkeyhint="send">
-        <button type="submit" id="send">Gửi</button>
+      <div class="ibar">
+        <span class="pre" id="need" aria-label="Tiếng cần nối"></span>
+        <input id="ans" type="text" placeholder="gõ tiếng tiếp theo…" aria-label="Nhập tiếng thứ hai của từ" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+        <button type="submit" id="send">Nối</button>
       </div>
       <p id="msg" role="status"></p>
     </form>
-    <div class="tools">
-      <button class="ghost" type="button" id="hint">Gợi ý (3)</button>
-      <button class="ghost" type="button" id="giveup">Đầu hàng</button>
+    <div class="powers" id="powers">
+      <button type="button" class="pw" id="pwHint"><span class="pw-i">💡</span><span class="pw-t">Gợi ý</span><b id="pwHintN">3</b></button>
+      <button type="button" class="pw" id="pwTime"><span class="pw-i">⏱️</span><span class="pw-t">+5 giây</span><b id="pwTimeN">2</b></button>
+      <button type="button" class="pw" id="pwSwap"><span class="pw-i">🔄</span><span class="pw-t">Đổi từ</span><b id="pwSwapN">1</b></button>
     </div>
-    <ol class="chain" id="chain" aria-label="Các từ đã nối"></ol>
+    <div class="chain-wrap"><p class="label">Chuỗi đã nối <b id="chainN">0</b></p><ol class="chain" id="chain" aria-label="Các từ đã nối"></ol></div>
+    </div>
   </section>
 
-  <section id="over" class="panel" hidden>
+  <!-- ============ MÀN GHÉP CHỮ ============ -->
+  <section id="scramble" class="screen" hidden>
+    <div class="col-a">
+    <div class="hud">
+      <button class="icon-btn quit" id="scrQuit" type="button" aria-label="Thoát"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="score"><b id="scrScore">0</b><small>điểm</small></div>
+      <div class="round"><b id="scrRound">1/10</b><small>câu</small></div>
+      <div class="ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="r-bg" cx="22" cy="22" r="19"/><circle class="r-fg" id="scrRing" cx="22" cy="22" r="19" pathLength="100"/></svg><b id="scrSecs"></b></div>
+    </div>
+    <div class="stage scr-stage">
+      <p class="label">Ghép thành từ có nghĩa</p>
+      <p class="clue" id="scrClue"></p>
+      <div class="slots" id="slots" aria-live="polite"></div>
+    </div>
+    </div>
+    <div class="col-b">
+    <div class="pool" id="pool" role="group" aria-label="Các chữ cái"></div>
+    <p id="scrMsg" role="status" class="scr-msg"></p>
+    <div class="powers">
+      <button type="button" class="pw" id="scrShuffle"><span class="pw-i">🔀</span><span class="pw-t">Xáo trộn</span></button>
+      <button type="button" class="pw" id="scrClear"><span class="pw-i">⌫</span><span class="pw-t">Xóa hết</span></button>
+      <button type="button" class="pw" id="scrHint"><span class="pw-i">💡</span><span class="pw-t">Gợi ý</span><b id="scrHintN">2</b></button>
+      <button type="button" class="pw" id="scrSkip"><span class="pw-i">⏭️</span><span class="pw-t">Bỏ qua</span><b id="scrSkipN">2</b></button>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ KẾT QUẢ ============ -->
+  <section id="over" class="screen panel result-card" hidden>
+    <div class="grade" id="grade" aria-hidden="true"></div>
     <h2 id="overTitle"></h2>
     <p class="muted" id="overText"></p>
     <div class="result">
@@ -142,9 +248,58 @@
       <div><b class="big" id="oB">0</b><span id="oBl"></span></div>
       <div><b class="big" id="oC">0</b><span id="oCl"></span></div>
     </div>
-    <button id="toMenu" type="button">Về màn hình chính</button>
+    <div class="reward" id="reward" hidden>
+      <div class="xp-top"><span id="rwName"></span><span id="rwXp"></span></div>
+      <div class="xp-bar"><i id="rwFill"></i></div>
+    </div>
+    <div id="newBadges" class="got" hidden></div>
+    <div id="newWords" class="learned" hidden><p class="label">Từ mới đã vào Sổ từ</p><ul id="newWordsList"></ul></div>
+    <div class="over-btns">
+      <button id="again" type="button" class="big-btn">Chơi lại</button>
+      <button id="share" type="button" class="ghost">Chia sẻ kết quả</button>
+      <button id="toMenu" type="button" class="ghost">Về trang chủ</button>
+    </div>
   </section>
 </main>
+
+<!-- ============ HỘP THOẠI ============ -->
+<dialog id="dlgRules" aria-labelledby="rulesH">
+  <div class="dlg-head"><h2 id="rulesH">Luật chơi</h2><button class="icon-btn" data-close type="button" aria-label="Đóng">✕</button></div>
+  <ul class="rules">
+    <li><i>🔗</i><span><b>Nối tiếp.</b> Tiếng đầu của từ mới trùng tiếng cuối của từ trước, đúng cả dấu thanh. Ví dụ “giông bão” nối với “bão tố”. Bạn chỉ cần gõ tiếng còn lại.</span></li>
+    <li><i>📖</i><span><b>Từ hợp lệ.</b> Từ tiếng Việt gồm hai tiếng, có nghĩa, viết đúng chính tả.</span></li>
+    <li><i>🚫</i><span><b>Không lặp lại.</b> Mỗi từ chỉ dùng một lần trong ván.</span></li>
+    <li><i>⏱️</i><span><b>Đúng giờ.</b> Hết giờ của lượt là thua (hoặc mất mạng trong Thử thách ngày).</span></li>
+    <li><i>🔥</i><span><b>Combo.</b> Nối liên tiếp để tăng hệ số điểm. Dùng gợi ý hoặc hết giờ sẽ làm đứt chuỗi.</span></li>
+    <li><i>🎯</i><span><b>Điểm thưởng.</b> Từ hiếm, nối nhanh, từ dài, và bẫy khéo (khiến máy gần như hết đường nối) đều được cộng thêm.</span></li>
+    <li><i>🛡️</i><span><b>Văn minh.</b> Không dùng từ ngữ không phù hợp. Vi phạm 3 lần là thua ván.</span></li>
+  </ul>
+</dialog>
+
+<dialog id="dlgBook" aria-labelledby="bookH">
+  <div class="dlg-head"><h2 id="bookH">Sổ từ <span class="muted" id="bookSum"></span></h2><button class="icon-btn" data-close type="button" aria-label="Đóng">✕</button></div>
+  <input type="text" id="bookSearch" class="dlg-search" placeholder="Tìm trong sổ từ…" aria-label="Tìm trong sổ từ" autocomplete="off">
+  <ul class="book" id="bookList"></ul>
+</dialog>
+
+<dialog id="dlgBadges" aria-labelledby="badgeH">
+  <div class="dlg-head"><h2 id="badgeH">Huy hiệu</h2><button class="icon-btn" data-close type="button" aria-label="Đóng">✕</button></div>
+  <ul class="badges" id="badgeList"></ul>
+</dialog>
+
+<dialog id="dlgSet" aria-labelledby="setH">
+  <div class="dlg-head"><h2 id="setH">Cài đặt</h2><button class="icon-btn" data-close type="button" aria-label="Đóng">✕</button></div>
+  <div class="setlist">
+    <label class="sw"><span>Nhạc nền</span><input type="checkbox" id="setMusic"><i></i></label>
+    <label class="sw"><span>Hiệu ứng âm thanh</span><input type="checkbox" id="setSfx"><i></i></label>
+    <label class="sw"><span>Rung khi sai hoặc thắng (điện thoại)</span><input type="checkbox" id="setVib"><i></i></label>
+    <div class="field"><label for="setTheme">Giao diện</label>
+      <select id="setTheme"><option value="auto">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option></select></div>
+    <button type="button" class="ghost danger" id="resetAll">Xóa toàn bộ tiến trình</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -154,6 +309,13 @@
 <script src="data/dict_full.js"></script>
 <script src="data/filter.js"></script>
 <script src="data/meanings.js"></script>
+<script src="js/dict.js"></script>
+<script src="js/store.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/online.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
